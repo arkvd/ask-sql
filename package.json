@@ -10,11 +10,9 @@
   },
   "keywords": [],
   "type": "module",
-  "dependencies": {
-    "pgsql-ast-parser": "^12.0.2"
-  },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
@@ -22,5 +20,9 @@
   "allowScripts": {
     "esbuild@0.28.2": true,
     "fsevents@2.3.3": true
+  },
+  "dependencies": {
+    "openai": "^7.80.0",
+    "pg": "^8.23.1"
   }
 }
