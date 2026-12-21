@@ -2,6 +2,8 @@ import * as readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import OpenAI from "openai";
 import { OPENAI_API_KEY } from "./config/env.ts";
+import { db } from "./config/db.ts";
+import { DatabaseError } from "pg";
 
 const client = new OpenAI({ apiKey: OPENAI_API_KEY });
 
@@ -43,6 +45,8 @@ CREATE TABLE IF NOT EXISTS bookings(
 );
 `;
 
+const PG_INSUFFICIENT_PRIVILEGE = "42501";
+
 const rl = readline.createInterface({ input, output });
 let isDone = false;
 console.log(
@@ -50,18 +54,38 @@ console.log(
 );
 
 while (!isDone) {
-  const ask = await rl.question("ask-sql> ");
-  const question = ask.trim().toLowerCase();
-  console.log(question);
-  if (question === "exit") {
-    isDone = true;
-    rl.close();
-    break;
+  try {
+    const ask = await rl.question("ask-sql> ");
+    const question = ask.trim().toLowerCase();
+    console.log(question);
+    if (question === "exit") {
+      isDone = true;
+      rl.close();
+      console.log("Goodbye :)");
+      break;
+    }
+    const result = await client.responses.create({
+      model: "gpt-6-luna",
+      instructions: `You are a text-to-sql engine assistant that only asnwer in sql query using this table schema ${tableSchema} nothing else`,
+      input: question,
+    });
+    const answer = result.output_text;
+    console.log(answer);
+
+    const query = answer;
+    const response = await db.query(query);
+
+    console.log(response.rows);
+  } catch (error: unknown) {
+    if (
+      error instanceof DatabaseError &&
+      error.code === PG_INSUFFICIENT_PRIVILEGE
+    ) {
+      const message =
+        "\nInsufficient privilege to perform this operation (PostgreSQL error 42501).\n";
+      console.error(message);
+    } else {
+      console.log(error);
+    }
   }
-  const response = await client.responses.create({
-    model: "gpt-6-luna",
-    instructions: `You are a text-to-sql engine assistant that only asnwer in sql query using this table schema ${tableSchema} nothing else`,
-    input: question,
-  });
-  console.log(response.output_text);
 }
