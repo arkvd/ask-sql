@@ -14,7 +14,36 @@ export const TEST_QUESTIONS = [
     question: "lost room revenue of august 2016?",
     expected: "1088210.81",
   },
+  {
+    question:
+      "How many bookings came through the travel agent and tour operator channel?",
+    expected: "97870",
+  },
+  {
+    question: "How many transient party bookings were cancelled?",
+    expected: "6389",
+  },
+  {
+    question: "How many bookings were no-shows?",
+    expected: "1207",
+  },
+  {
+    question: "How many bookings were not made for a company?",
+    expected: "112593",
+  },
+  {
+    question: "How many different travel agents have made bookings?",
+    expected: "333",
+  },
+  {
+    question:
+      "How many bookings got a different room type than the one they reserved?",
+    expected: "14917",
+  },
 ];
+
+let countPass = 0;
+const length = TEST_QUESTIONS.length;
 
 export async function getEvals() {
   const map = new Map();
@@ -31,11 +60,13 @@ export async function getEvals() {
 
     if (Number(value) === map.get(question)) {
       console.log("PASS");
+      countPass++;
     } else {
       console.log("FAIL");
     }
   }
   db.end();
+  console.log(`${countPass}/${length} PASSES`);
 }
 
 getEvals();
