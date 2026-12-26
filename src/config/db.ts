@@ -5,10 +5,5 @@ const { Pool } = pg;
 
 export const db = new Pool({
   connectionString: DATABASE,
-  // ssl:
-  //   process.env.NODE_ENV === "production"
-  //     ? {
-  //         rejectUnauthorized: false,
-  //       }
-  //     : false,
+  statement_timeout: 5000,
 });
