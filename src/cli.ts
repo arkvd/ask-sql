@@ -15,12 +15,14 @@ while (!isDone) {
   try {
     const typed = await rl.question("ask-sql> ");
     const question = typed.trim().toLowerCase();
+
     if (question === "exit") {
       isDone = true;
       rl.close();
       console.log("Goodbye :)");
       break;
     }
+
     const response = await ask(question);
     console.log(response.rows[0]);
   } catch (error: unknown) {
