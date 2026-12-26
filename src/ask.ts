@@ -6,41 +6,41 @@ import { validate, type QueryState } from "./validator.ts";
 const client = new OpenAI({ apiKey: OPENAI_API_KEY });
 
 const tableSchema = `
-CREATE TABLE IF NOT EXISTS bookings(
-id bigserial PRIMARY KEY,
-hotel TEXT,
-is_canceled BOOLEAN,
-lead_time INT,
-arrival_date_year INT,
-arrival_date_month TEXT,
-arrival_date_week_number INT,
-arrival_date_day_of_month INT,
-stays_in_weekend_nights INT,
-stays_in_week_nights INT,
-adults INT,
-children INT,
-babies INT,
-meal TEXT,
-country TEXT,
-market_segment TEXT,
-distribution_channel TEXT,
-is_repeated_guest BOOLEAN,
-previous_cancellations INT,
-previous_bookings_not_canceled INT,
-reserved_room_type TEXT,
-assigned_room_type TEXT,
-booking_changes INT,
-deposit_type TEXT,
-agent INT,
-company INT,
-days_in_waiting_list INT,
-customer_type TEXT,
-adr DECIMAL,
-required_car_parking_spaces INT,
-total_of_special_requests INT,
-reservation_status TEXT,
-reservation_status_date DATE
-);
+  CREATE TABLE IF NOT EXISTS bookings(
+  id bigserial PRIMARY KEY,
+  hotel TEXT,
+  is_canceled BOOLEAN,
+  lead_time INT,
+  arrival_date_year INT,
+  arrival_date_month TEXT,
+  arrival_date_week_number INT,
+  arrival_date_day_of_month INT,
+  stays_in_weekend_nights INT,
+  stays_in_week_nights INT,
+  adults INT,
+  children INT,
+  babies INT,
+  meal TEXT,
+  country TEXT,
+  market_segment TEXT,
+  distribution_channel TEXT,
+  is_repeated_guest BOOLEAN,
+  previous_cancellations INT,
+  previous_bookings_not_canceled INT,
+  reserved_room_type TEXT,
+  assigned_room_type TEXT,
+  booking_changes INT,
+  deposit_type TEXT,
+  agent INT,
+  company INT,
+  days_in_waiting_list INT,
+  customer_type TEXT,
+  adr DECIMAL,
+  required_car_parking_spaces INT,
+  total_of_special_requests INT,
+  reservation_status TEXT,
+  reservation_status_date DATE
+  );
 `;
 
 export async function ask(question: string) {
@@ -58,10 +58,12 @@ export async function ask(question: string) {
         ${tableSchema}`,
     input: question,
   });
+
   const answer = result.output_text;
   const validation: QueryState = validate(answer);
   if (!validation.ok) throw new Error(`Invalid Request: ${validation.cause}`);
   const query = validation.response;
   const response = await db.query(query);
+
   return response;
 }
