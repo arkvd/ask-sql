@@ -24,7 +24,7 @@ while (!isDone) {
     }
 
     const response = await ask(question);
-    console.log(response.rows[0]);
+    console.log(response.rows);
   } catch (error: unknown) {
     if (
       error instanceof DatabaseError &&
