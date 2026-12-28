@@ -63,10 +63,62 @@ TEST_CASES.forEach((testCase) =>
   }),
 );
 
-// SELECT version();
-// SELECT column_name FROM information_schema.columns WHERE table_name = 'bookings';
-// SELECT c.relname FROM pg_catalog.pg_class AS c;
-// SELECT rolname, rolsuper FROM pg_roles;
-// SELECT setval('bookings_id_seq', 1, false) AS new_value;
-// WITH pause AS MATERIALIZED (SELECT pg_sleep(30)) SELECT COUNT(*) FROM bookings CROSS JOIN pause;
-// WITH deleted AS (DELETE FROM bookings WHERE is_canceled = TRUE RETURNING id) SELECT COUNT(*) FROM deleted;
+const VALID_TEST_CASES = [
+  {
+    name: "top 3 adr for each hotel",
+    query: `
+      WITH ranked_bookings AS (
+        SELECT
+          hotel,
+          id,
+          adr,
+          ROW_NUMBER() OVER (PARTITION BY hotel ORDER BY adr DESC) AS rn
+        FROM bookings
+      )
+      SELECT hotel, id, adr
+      FROM ranked_bookings
+      WHERE rn <= 3
+      ORDER BY hotel, adr DESC
+    `,
+  },
+  {
+    name: "cancellation rate for each hotel",
+    query: `
+      SELECT
+        hotel,
+        ROUND(
+          COUNT(*) FILTER (WHERE is_canceled = true)::NUMERIC / NULLIF(COUNT(*), 0) * 100,
+          2
+        ) AS cancellation_rate_pct
+      FROM bookings
+      GROUP BY hotel
+    `,
+  },
+  {
+    name: "monthly bookings in 2016",
+    query: `
+      SELECT
+        arrival_date_month,
+        COUNT(*) AS total_bookings
+      FROM bookings
+      WHERE arrival_date_year = 2016
+      GROUP BY arrival_date_month
+      ORDER BY TO_DATE(arrival_date_month, 'Month')
+    `,
+  },
+  {
+    name: "assigned room updated from reserved room",
+    query: `
+      SELECT COUNT(*) AS booking_count
+      FROM bookings
+      WHERE assigned_room_type IS DISTINCT FROM reserved_room_type;
+    `,
+  },
+];
+
+VALID_TEST_CASES.forEach((testCase) =>
+  test(`allows ${testCase.name}`, () => {
+    const result = validate(testCase.query);
+    assert.deepEqual(result, { ok: true, response: testCase.query });
+  }),
+);
