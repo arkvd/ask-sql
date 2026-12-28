@@ -3,6 +3,9 @@ import { DATABASE } from "./env.ts";
 
 const { Pool } = pg;
 
+pg.types.setTypeParser(pg.types.builtins.NUMERIC, (val) => parseFloat(val));
+pg.types.setTypeParser(pg.types.builtins.INT8, (val) => Number(val));
+
 export const db = new Pool({
   connectionString: DATABASE,
   statement_timeout: 5000,
