@@ -2,6 +2,7 @@ import OpenAI from "openai";
 import { OPENAI_API_KEY } from "./config/env.ts";
 import { db } from "./config/db.ts";
 import { validate, type QueryState } from "./validator.ts";
+import { HttpError } from "./utils.ts";
 
 const client = new OpenAI({ apiKey: OPENAI_API_KEY });
 
@@ -60,8 +61,11 @@ export async function ask(question: string) {
   });
 
   const answer = result.output_text;
+
   const validation: QueryState = validate(answer);
-  if (!validation.ok) throw new Error(`Invalid Request: ${validation.cause}`);
+  if (!validation.ok)
+    throw new HttpError(`Invalid Request: ${validation.cause}`, 400);
+
   const query = validation.response;
   const response = await db.query(query);
 
