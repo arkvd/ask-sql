@@ -69,5 +69,5 @@ export async function ask(question: string) {
   const query = validation.response;
   const response = await db.query(query);
 
-  return response;
+  return { rows: response.rows, sql: query };
 }

@@ -43,7 +43,10 @@ export async function POST(request: Request) {
 
     const response = await ask(data.question);
 
-    return Response.json({ answer: response.rows }, { headers: CORSHeaders });
+    return Response.json(
+      { answer: response.rows, sql: response.sql },
+      { headers: CORSHeaders },
+    );
   } catch (error) {
     if (error instanceof HttpError) {
       console.error(`[Error Caught]: ${error.message}`);
