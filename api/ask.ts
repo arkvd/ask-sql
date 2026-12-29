@@ -2,6 +2,7 @@ import z from "zod";
 import { ask } from "../src/ask.ts";
 import { HttpError } from "../src/utils.ts";
 import { ALLOWED_ORIGIN } from "../src/config/env.ts";
+import { qdb } from "../src/config/db.ts";
 
 const RequestSchema = z.object({
   question: z
@@ -36,6 +37,10 @@ export async function POST(request: Request) {
       );
 
     const data = validation.data;
+
+    const insertQuery = "INSERT INTO questions (question) VALUES ( $1 )";
+    await qdb.query(insertQuery, [data.question]);
+
     const response = await ask(data.question);
 
     return Response.json({ answer: response.rows }, { headers: CORSHeaders });

@@ -9,3 +9,4 @@ function required(name: string): string {
 export const DATABASE = required("DATABASE_URL");
 export const OPENAI_API_KEY = required("OPENAI_API_KEY");
 export const ALLOWED_ORIGIN = required("ALLOWED_ORIGIN");
+export const QUESTIONDB = required("QUESTIONDB");
