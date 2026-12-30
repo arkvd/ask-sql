@@ -2,6 +2,8 @@
 
 Ask a question about 119,390 hotel bookings in plain English and get the answer from the database.
 
+**[Try the live demo](https://arkvd.github.io/hotel-revenue-report/report.html)** in the "Ask the data" box.
+
 ```
 ask-sql> how many bookings were no-shows?
 SELECT COUNT(*) FROM bookings WHERE reservation_status = 'No-Show';
@@ -109,7 +111,7 @@ npx vercel dev                          # run the API locally
 
 | Status | Body | When |
 | --- | --- | --- |
-| 200 | `{ "answer": [{ "count": 1207 }] }` | It worked |
+| 200 | `{ "answer": [{ "count": 1207 }], "sql": "SELECT COUNT(*) ..." }` | It worked |
 | 400 | `{ "error": "Invalid Request: delete" }` | The guard blocked the query, or the request was invalid |
 | 500 | `{ "error": "Internal server error" }` | Something went wrong on the server |
 
